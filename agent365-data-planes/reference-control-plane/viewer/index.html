@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reference Control Plane viewer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{--bg:#0f1419;--panel:#171e26;--line:#2a3441;--text:#e6edf3;--mute:#8b98a8;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--info:#58a6ff;
+        --p1:#a371f7;--p2:#ffa657;--p3:#f85149;--p4:#3fb950;--p5:#58a6ff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+  header{padding:14px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  header h1{font-size:18px;margin:0;font-weight:600}
+  .badge{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+  main{padding:18px 22px;max-width:1500px;margin:0 auto}
+  #dAlert a{color:#7cb7ff}
+.alertdesc{white-space:pre-wrap;word-break:break-word;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;margin:10px 0;font-size:13px;line-height:1.5}
+#dAlert details{margin:6px 0}.tiles{display:grid;grid-template-columns:repeat(5,minmax(190px,1fr));gap:12px}
+  .tile{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:8px;padding:12px 14px;cursor:pointer}
+  .tile.sel{outline:2px solid var(--c)}
+  .tile .n{font-size:12px;color:var(--mute)}
+  .tile .nm{font-weight:600;margin:2px 0 4px}
+  .tile .q{font-size:12px;color:var(--mute);min-height:34px}
+  .state{display:inline-flex;align-items:center;gap:6px;font-weight:600;margin-top:6px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--mute)}
+  .delivering .dot{background:var(--ok)} .waiting .dot,.subscribed .dot{background:var(--warn)} .notdelivering .dot{background:var(--bad)}
+  .stats{display:flex;gap:14px;margin-top:6px;font-size:12px;color:var(--mute)} .stats b{color:var(--text);font-size:15px;display:block}
+  .detail{font-size:11.5px;color:var(--mute);margin-top:6px;border-top:1px dashed var(--line);padding-top:6px}
+  .detail div{display:flex;justify-content:space-between;gap:8px}
+  .bar{display:flex;gap:10px;align-items:center;margin:16px 0 10px;flex-wrap:wrap}
+  input[type=text]{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:7px 10px;min-width:260px}
+  label{color:var(--mute);font-size:13px;display:flex;gap:6px;align-items:center}
+  button{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:6px 12px;cursor:pointer}
+  button:hover{border-color:var(--info)}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:12px;color:var(--mute);font-weight:600;background:#121820;position:sticky;top:0}
+  tr.row{cursor:pointer} tr.row:hover{background:#1d2631}
+  .pill{font-size:11.5px;border-radius:999px;padding:1px 9px;color:#0b0f14;font-weight:600;white-space:nowrap}
+  .agentic{color:var(--p2);font-size:11px;border:1px solid var(--p2);border-radius:4px;padding:0 5px;margin-left:6px}
+  .mono{font-family:Consolas,monospace;font-size:12px}
+  .mute{color:var(--mute)}
+  #drawer{position:fixed;top:0;right:0;width:min(640px,92vw);height:100%;background:var(--panel);border-left:1px solid var(--line);
+          transform:translateX(105%);transition:transform .18s;padding:16px;overflow:auto;z-index:5}
+  #drawer.open{transform:none}
+  #drawer pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;font-size:12px;max-height:60vh}
+  .chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 10px;margin:2px 4px 2px 0;font-size:12px;cursor:pointer}
+  .chip:hover{border-color:var(--info)}
+  footer{color:var(--mute);font-size:12px;padding:16px 22px}
+  @media(max-width:1100px){.tiles{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Reference Control Plane viewer</h1>
+  <span class="badge">Read-only</span>
+  <span class="badge">Live data from the evaluation tenant: test agents only, no customer data</span>
+  <span class="badge">Preview features: behavior may change</span>
+  <span class="badge" id="clock"></span>
+</header>
+<main>
+  <div class="tiles" id="tiles"></div>
+
+  <div class="bar">
+    <input id="q" type="text" placeholder="Search action, agent, key (for example a correlation id)">
+    <label><input type="checkbox" id="agentic" checked> Agent activity only</label>
+    <label><input type="checkbox" id="noisy"> Include high-volume tables</label>
+    <label><input type="checkbox" id="pause"> Pause</label>
+    <button id="clear">Clear filters</button>
+    <span class="mute" id="count"></span>
+  </div>
+
+  <table>
+    <thead><tr><th>Event time</th><th>Plane</th><th>Source</th><th>Action</th><th>Agent or actor</th><th>Outcome</th><th>Arrival delay</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</main>
+<div id="drawer"><button id="close" style="float:right">Close</button><h3 id="dTitle"></h3><div id="dKeys"></div><div id="dAlert"></div><pre id="dRaw"></pre></div>
+<footer>Each plane is a separate Microsoft source with its own export path. Records are kept side by side and are not merged. Delay is event time to arrival at the landing target.</footer>
+<script>
+const COL={entra:'var(--p1)',execution:'var(--p2)',security:'var(--p3)',compliance:'var(--p4)',inventory:'var(--p5)'};
+const NAME={entra:'1 Entra',execution:'2 Observability',security:'3 Defender',compliance:'4 Purview',inventory:'5 Registry'};
+let plane='';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtT=s=>s?new Date(s).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}):'';
+const fmtL=v=>v==null?'':(v<90?Math.round(v)+' s':Math.round(v/60)+' min');
+function stateClass(s){return s==='delivering'?'delivering':s.startsWith('subscribed')?'subscribed':s==='not delivering'?'notdelivering':'waiting'}
+async function loadStatus(){
+  const r=await (await fetch('/api/status')).json();
+  $('tiles').innerHTML=r.planes.map(p=>{
+    const d=Object.entries(p.detail||{}).map(([k,v])=>`<div><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('');
+    return `<div class="tile ${plane===p.plane?'sel':''}" style="--c:${COL[p.plane]}" data-p="${p.plane}">
+      <div class="n">Plane ${p.number}</div><div class="nm">${esc(p.name)}</div><div class="q">${esc(p.question)}</div>
+      <div class="state ${stateClass(p.state)}"><span class="dot"></span>${esc(p.state)}</div>
+      <div class="stats"><div><b>${p.total}</b>records</div><div><b>${p.agentic}</b>agent</div><div><b>${p.medianLatencySec==null?'-':fmtL(p.medianLatencySec)}</b>median delay</div></div>
+      ${p.stage?`<div class="detail stage">Not delivering yet: ${esc(p.stage)}</div>`:''}${p.note?`<div class="detail">${esc(p.note)}</div>`:''}${d?`<div class="detail">${d}</div>`:''}${p.error?`<div class="detail" style="color:var(--bad)">${esc(p.error)}</div>`:''}
+    </div>`}).join('');
+  document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{plane=plane===t.dataset.p?'':t.dataset.p;refresh()});
+}
+async function loadEvents(){
+  const u=new URLSearchParams({plane,q:$('q').value,agentic:$('agentic').checked?1:0,noisy:$('noisy').checked?1:0,limit:300});
+  const ev=await (await fetch('/api/events?'+u)).json();
+  $('count').textContent=ev.length+' shown';
+  $('rows').innerHTML=ev.map(e=>`<tr class="row" data-id="${e.id}">
+    <td class="mono">${fmtT(e.eventTime)}</td>
+    <td><span class="pill" style="background:${COL[e.plane]}">${NAME[e.plane]}</span></td>
+    <td class="mute">${esc(e.source)}</td>
+    <td>${esc(e.summary||e.action)}${e.agentic?'<span class="agentic">agent</span>':''}</td>
+    <td>${esc(e.agent||e.user||'')}</td><td>${esc(e.outcome||'')}</td><td class="mute">${fmtL(e.latencySec)}</td></tr>`).join('');
+  document.querySelectorAll('tr.row').forEach(r=>r.onclick=()=>openDrawer(r.dataset.id));
+}
+async function openDrawer(id){
+  const e=await (await fetch('/api/event?id='+id)).json();
+  $('dTitle').textContent=(e.summary||e.action||'Record');
+  $('dKeys').innerHTML=Object.entries(e.keys||{}).map(([k,v])=>`<span class="chip" data-v="${esc(v)}" title="Filter on this value">${esc(k)}: ${esc(v)}</span>`).join('');
+  document.querySelectorAll('#dKeys .chip').forEach(c=>c.onclick=()=>{$('q').value=c.dataset.v;$('drawer').classList.remove('open');plane='';refresh()});
+  $('dRaw').textContent=JSON.stringify(e.raw,null,2);
+  $('dAlert').innerHTML='';
+  const aid=(e.keys||{}).alertId;
+  if(aid){
+    const tid=(await (await fetch('/api/portal')).json()).tenantId;
+    $('dAlert').innerHTML=`<a href="https://security.microsoft.com/alerts/${encodeURIComponent(aid)}?tid=${encodeURIComponent(tid)}" target="_blank" rel="noopener">Open this alert in the Defender portal</a> &nbsp; <button id="loadAlert">Load alert details (Graph)</button><div id="dAlertBody"></div>`;
+    $('loadAlert').onclick=async()=>{
+      const r=await fetch('/api/alert?id='+encodeURIComponent(aid));const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(x){}
+      const d=j&&j.description?`<div class="alertdesc"><b>Alert description</b> (can contain the prompt text)<br>${esc(j.description)}</div>`:'';
+      $('dAlertBody').innerHTML=d+`<details><summary>Full alert JSON (HTTP ${r.status})</summary><pre>${esc(t)}</pre></details>`};
+  }
+  $('drawer').classList.add('open');
+}
+function refresh(){loadStatus();loadEvents()}
+$('close').onclick=()=>$('drawer').classList.remove('open');
+$('clear').onclick=()=>{$('q').value='';$('agentic').checked=false;$('noisy').checked=false;plane='';refresh()};
+['q','agentic','noisy'].forEach(i=>$(i).addEventListener('input',loadEvents));
+setInterval(()=>{$('clock').textContent=new Date().toLocaleTimeString()},1000);
+setInterval(()=>{if(!$('pause').checked)refresh()},3000);
+refresh();
+</script>
+</body>
+</html>
+

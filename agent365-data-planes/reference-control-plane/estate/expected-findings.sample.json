@@ -1,0 +1,75 @@
+{
+  "seed": 7,
+  "expected": [
+    {
+      "kind": "shadow",
+      "name": "Statement Summary Agent",
+      "agent_id": "0ce1eddf-9e8e-5a8f-94c8-81aace252c48"
+    },
+    {
+      "kind": "shadow",
+      "name": "Contribution Review Agent",
+      "agent_id": "7b5a3d74-7eca-56ab-840e-54bcb0308f11"
+    },
+    {
+      "kind": "shadow",
+      "name": "Retirement Projection Agent",
+      "agent_id": "af0197a1-bafa-5796-9bb2-ca4a1002e3c7"
+    },
+    {
+      "kind": "revoked-active",
+      "name": "Forms Assistant",
+      "agent_id": "86977002-0caf-5025-ae35-d039949862f4"
+    },
+    {
+      "kind": "pending-active",
+      "name": "Service Desk Triage Agent",
+      "agent_id": "03656517-a97c-5c5a-851f-b243f2ba8584"
+    },
+    {
+      "kind": "blueprint-mismatch",
+      "name": "Meeting Notes Agent",
+      "agent_id": "d80c9150-38f6-5fea-9a83-b867e24fda06"
+    },
+    {
+      "kind": "id-mismatch",
+      "name": "Participant FAQ Agent",
+      "agent_id": "202f73f5-dc89-5b85-85be-5eb60f821cb0"
+    },
+    {
+      "kind": "owner-mismatch",
+      "name": "Rollover Helper",
+      "agent_id": "7f45ba2b-28e9-5709-bb91-07d0d0d2e03c"
+    },
+    {
+      "kind": "owner-mismatch",
+      "name": "Beneficiary Update Agent",
+      "agent_id": "6f9bab64-0c1d-568c-9d82-e12c3cf6414d"
+    },
+    {
+      "kind": "sponsor-mismatch",
+      "name": "Claims Intake Agent",
+      "agent_id": "1d8c540c-7ffb-59c4-b132-55e26ef1ca3e"
+    },
+    {
+      "kind": "name-mismatch",
+      "name": "Fee Disclosure Agent (renamed)",
+      "agent_id": "0b4f1a2a-fce6-586e-ae6e-f44aad6aa10b"
+    },
+    {
+      "kind": "platform-mismatch",
+      "name": "Account Servicing Agent",
+      "agent_id": "e69343cc-a255-5af8-a8ed-cd8d750d44fc"
+    },
+    {
+      "kind": "not-found",
+      "name": "Treasury Reconciliation Agent",
+      "agent_id": null
+    },
+    {
+      "kind": "not-found",
+      "name": "Plan Servicing Assistant",
+      "agent_id": null
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+config.local.json
+*.secret
+__pycache__/
