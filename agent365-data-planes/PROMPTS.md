@@ -1,6 +1,6 @@
 # Build it with Scout: copy-paste prompts
 
-Read-only prompts for checking the five Agent 365 data planes in [`README.md`](README.md) against **your own** dev/test tenant. None of them changes anything. To build the landing zone and viewer that receive the data, use the Reference Control Plane's prompts in the separate, private [`Agent-365-Eval`](https://github.com/stscholz914/Agent-365-Eval/blob/main/reference-control-plane/PROMPTS.md) repo.
+Read-only prompts for checking the five Agent 365 data planes in [`README.md`](README.md) against **your own** dev/test tenant. None of them changes anything. (A companion Reference Control Plane — the landing zone and viewer that receive this data — is not part of this repo.)
 
 > **Rules:** dev/test tenant only. Read-only. Show real command output. Mark anything you cannot confirm as "Open".
 
