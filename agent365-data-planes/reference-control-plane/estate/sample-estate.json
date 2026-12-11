@@ -1,0 +1,522 @@
+[
+  {
+    "key": "1d8c540c-7ffb-59c4-b132-55e26ef1ca3e",
+    "agent_id": "1d8c540c-7ffb-59c4-b132-55e26ef1ca3e",
+    "name": "Claims Intake Agent",
+    "aliases": [
+      "claims intake agent"
+    ],
+    "blueprint_id": "9706cd46-fab8-50eb-806f-e61f63d289ae",
+    "platform": "Copilot Studio",
+    "kind": "agent-identity",
+    "state": "enabled",
+    "owners": [
+      {
+        "id": "8fc018f8-461a-5337-b6de-832269f8a5e0",
+        "name": null,
+        "upn": "alex.rivera@example.invalid"
+      }
+    ],
+    "sponsors": [
+      {
+        "id": "7c0c0b1c-55f0-5e11-9439-801ffcd74917",
+        "name": null,
+        "upn": "sam.okafor@example.invalid"
+      }
+    ],
+    "sources": [
+      "registry identity"
+    ],
+    "activity": {
+      "entra": {
+        "last": "2026-01-15T12:00:00+00:00",
+        "records": 3
+      }
+    },
+    "last_activity": "2026-01-15T12:00:00+00:00",
+    "devices": null
+  },
+  {
+    "key": "e69343cc-a255-5af8-a8ed-cd8d750d44fc",
+    "agent_id": "e69343cc-a255-5af8-a8ed-cd8d750d44fc",
+    "name": "Account Servicing Agent",
+    "aliases": [
+      "account servicing agent"
+    ],
+    "blueprint_id": "39306764-ddc9-551f-82fe-159c5d739210",
+    "platform": "Foundry",
+    "kind": "agent-identity",
+    "state": "enabled",
+    "owners": [
+      {
+        "id": "7c0c0b1c-55f0-5e11-9439-801ffcd74917",
+        "name": null,
+        "upn": "sam.okafor@example.invalid"
+      }
+    ],
+    "sponsors": [
+      {
+        "id": "92b12a36-5eb3-5c3a-8675-d9dd5a841e71",
+        "name": null,
+        "upn": "jo.lindqvist@example.invalid"
+      }
+    ],
+    "sources": [
+      "registry identity"
+    ],
+    "activity": {},
+    "last_activity": null,
+    "devices": null
+  },
+  {
+    "key": "202f73f5-dc89-5b85-85be-5eb60f821cb0",
+    "agent_id": "202f73f5-dc89-5b85-85be-5eb60f821cb0",
+    "name": "Participant FAQ Agent",
+    "aliases": [
+      "participant faq agent"
+    ],
+    "blueprint_id": "02d53c18-9908-5c7e-8552-411a239ca552",
+    "platform": "Copilot Studio",
+    "kind": "agent-identity",
+    "state": "enabled",
+    "owners": [
+      {
+        "id": "92b12a36-5eb3-5c3a-8675-d9dd5a841e71",
+        "name": null,
+        "upn": "jo.lindqvist@example.invalid"
+      }
+    ],
+    "sponsors": [
+      {
+        "id": "8fc018f8-461a-5337-b6de-832269f8a5e0",
+        "name": null,
+        "upn": "alex.rivera@example.invalid"
+      }
+    ],
+    "sources": [
+      "registry identity"
+    ],
+    "activity": {},
+    "last_activity": null,
+    "devices": null
+  },
+  {
+    "key": "0ce1eddf-9e8e-5a8f-94c8-81aace252c48",
+    "agent_id": "0ce1eddf-9e8e-5a8f-94c8-81aace252c48",
+    "name": "Statement Summary Agent",
+    "aliases": [
+      "statement summary agent"
+    ],
+    "blueprint_id": "0e6990f9-ad84-5058-a39d-ed6bf66a6112",
+    "platform": "Foundry",
+    "kind": "agent-identity",
+    "state": "enabled",
+    "owners": [
+      {
+        "id": "8fc018f8-461a-5337-b6de-832269f8a5e0",
+        "name": null,
+        "upn": "alex.rivera@example.invalid"
+      }
+    ],
+    "sponsors": [
+      {
+        "id": "7c0c0b1c-55f0-5e11-9439-801ffcd74917",
+        "name": null,
+        "upn": "sam.okafor@example.invalid"
+      }
+    ],
+    "sources": [
+      "registry identity"
+    ],
+    "activity": {
+      "entra": {
+        "last": "2026-01-12T12:00:00+00:00",
+        "records": 3
+      }
+    },
+    "last_activity": "2026-01-12T12:00:00+00:00",
+    "devices": null
+  },
+  {
+    "key": "7f45ba2b-28e9-5709-bb91-07d0d0d2e03c",
+    "agent_id": "7f45ba2b-28e9-5709-bb91-07d0d0d2e03c",
+    "name": "Rollover Helper",
+    "aliases": [
+      "rollover helper"
+    ],
+    "blueprint_id": "29b2dd46-adf7-5251-bcb7-72f673fb7184",
+    "platform": "Copilot Studio",
+    "kind": "agent-identity",
+    "state": "enabled",
+    "owners": [
+      {
+        "id": "7c0c0b1c-55f0-5e11-9439-801ffcd74917",
+        "name": null,
+        "upn": "sam.okafor@example.invalid"
+      }
+    ],
+    "sponsors": [
+      {
+        "id": "92b12a36-5eb3-5c3a-8675-d9dd5a841e71",
+        "name": null,
+        "upn": "jo.lindqvist@example.invalid"
+      }
+    ],
+    "sources": [
+      "registry identity"
+    ],
+    "activity": {},
+    "last_activity": null,
+    "devices": null
+  },
+  {
+    "key": "7b5a3d74-7eca-56ab-840e-54bcb0308f11",
+    "agent_id": "7b5a3d74-7eca-56ab-840e-54bcb0308f11",
+    "name": "Contribution Review Agent",
+    "aliases": [
+      "contribution review agent"
+    ],
+    "blueprint_id": "bdae9981-f50b-5f5f-b29c-55e9a4ce74eb",
+    "platform": "Foundry",
+    "kind": "agent-identity",
+    "state": "enabled",
+    "owners": [
+      {
+        "id": "92b12a36-5eb3-5c3a-8675-d9dd5a841e71",
+        "name": null,
+        "upn": "jo.lindqvist@example.invalid"
+      }
+    ],
+    "sponsors": [
+      {
+        "id": "8fc018f8-461a-5337-b6de-832269f8a5e0",
+        "name": null,
+        "upn": "alex.rivera@example.invalid"
+      }
+    ],
+    "sources": [
+      "registry identity"
+    ],
+    "activity": {},
+    "last_activity": null,
+    "devices": null
+  },
+  {
+    "key": "d66234fe-87d6-5eed-90ed-e936d0c28523",
+    "agent_id": "d66234fe-87d6-5eed-90ed-e936d0c28523",
+    "name": "Compliance Notes Agent",
+    "aliases": [
+      "compliance notes agent"
+    ],
+    "blueprint_id": "72419afa-a414-519d-8d2f-53475de2ba58",
+    "platform": "Copilot Studio",
+    "kind": "agent-identity",
+    "state": "enabled",
+    "owners": [
+      {
+        "id": "8fc018f8-461a-5337-b6de-832269f8a5e0",
+        "name": null,
+        "upn": "alex.rivera@example.invalid"
+      }
+    ],
+    "sponsors": [
+      {
+        "id": "7c0c0b1c-55f0-5e11-9439-801ffcd74917",
+        "name": null,
+        "upn": "sam.okafor@example.invalid"
+      }
+    ],
+    "sources": [
+      "registry identity"
+    ],
+    "activity": {
+      "entra": {
+        "last": "2026-01-09T12:00:00+00:00",
+        "records": 3
+      }
+    },
+    "last_activity": "2026-01-09T12:00:00+00:00",
+    "devices": null
+  },
+  {
+    "key": "6f9bab64-0c1d-568c-9d82-e12c3cf6414d",
+    "agent_id": "6f9bab64-0c1d-568c-9d82-e12c3cf6414d",
+    "name": "Beneficiary Update Agent",
+    "aliases": [
+      "beneficiary update agent"
+    ],
+    "blueprint_id": "f2b236de-4661-5acc-a178-59457b27d1d9",
+    "platform": "Foundry",
+    "kind": "agent-identity",
+    "state": "enabled",
+    "owners": [
+      {
+        "id": "7c0c0b1c-55f0-5e11-9439-801ffcd74917",
+        "name": null,
+        "upn": "sam.okafor@example.invalid"
+      }
+    ],
+    "sponsors": [
+      {
+        "id": "92b12a36-5eb3-5c3a-8675-d9dd5a841e71",
+        "name": null,
+        "upn": "jo.lindqvist@example.invalid"
+      }
+    ],
+    "sources": [
+      "registry identity"
+    ],
+    "activity": {},
+    "last_activity": null,
+    "devices": null
+  },
+  {
+    "key": "0b4f1a2a-fce6-586e-ae6e-f44aad6aa10b",
+    "agent_id": "0b4f1a2a-fce6-586e-ae6e-f44aad6aa10b",
+    "name": "Fee Disclosure Agent",
+    "aliases": [
+      "fee disclosure agent"
+    ],
+    "blueprint_id": "0514e630-e913-570b-ae5a-2bafd8df3389",
+    "platform": "Copilot Studio",
+    "kind": "agent-identity",
+    "state": "enabled",
+    "owners": [
+      {
+        "id": "92b12a36-5eb3-5c3a-8675-d9dd5a841e71",
+        "name": null,
+        "upn": "jo.lindqvist@example.invalid"
+      }
+    ],
+    "sponsors": [
+      {
+        "id": "8fc018f8-461a-5337-b6de-832269f8a5e0",
+        "name": null,
+        "upn": "alex.rivera@example.invalid"
+      }
+    ],
+    "sources": [
+      "registry identity"
+    ],
+    "activity": {},
+    "last_activity": null,
+    "devices": null
+  },
+  {
+    "key": "deb7b034-a7c2-590b-9829-a035c28abac4",
+    "agent_id": "deb7b034-a7c2-590b-9829-a035c28abac4",
+    "name": "Onboarding Guide",
+    "aliases": [
+      "onboarding guide"
+    ],
+    "blueprint_id": "ddf0a81e-e41f-54a8-92cd-bcfdae3cd9ca",
+    "platform": "Foundry",
+    "kind": "agent-identity",
+    "state": "enabled",
+    "owners": [
+      {
+        "id": "8fc018f8-461a-5337-b6de-832269f8a5e0",
+        "name": null,
+        "upn": "alex.rivera@example.invalid"
+      }
+    ],
+    "sponsors": [
+      {
+        "id": "7c0c0b1c-55f0-5e11-9439-801ffcd74917",
+        "name": null,
+        "upn": "sam.okafor@example.invalid"
+      }
+    ],
+    "sources": [
+      "registry identity"
+    ],
+    "activity": {
+      "entra": {
+        "last": "2026-01-15T12:00:00+00:00",
+        "records": 3
+      }
+    },
+    "last_activity": "2026-01-15T12:00:00+00:00",
+    "devices": null
+  },
+  {
+    "key": "af0197a1-bafa-5796-9bb2-ca4a1002e3c7",
+    "agent_id": "af0197a1-bafa-5796-9bb2-ca4a1002e3c7",
+    "name": "Retirement Projection Agent",
+    "aliases": [
+      "retirement projection agent"
+    ],
+    "blueprint_id": "f1c47ed8-b483-5bf9-bf68-0b9ee018e360",
+    "platform": "Copilot Studio",
+    "kind": "agent-identity",
+    "state": "enabled",
+    "owners": [
+      {
+        "id": "7c0c0b1c-55f0-5e11-9439-801ffcd74917",
+        "name": null,
+        "upn": "sam.okafor@example.invalid"
+      }
+    ],
+    "sponsors": [
+      {
+        "id": "92b12a36-5eb3-5c3a-8675-d9dd5a841e71",
+        "name": null,
+        "upn": "jo.lindqvist@example.invalid"
+      }
+    ],
+    "sources": [
+      "registry identity"
+    ],
+    "activity": {},
+    "last_activity": null,
+    "devices": null
+  },
+  {
+    "key": "03656517-a97c-5c5a-851f-b243f2ba8584",
+    "agent_id": "03656517-a97c-5c5a-851f-b243f2ba8584",
+    "name": "Service Desk Triage Agent",
+    "aliases": [
+      "service desk triage agent"
+    ],
+    "blueprint_id": "9fdfd625-bac7-53a2-8a59-053be08f4826",
+    "platform": "Foundry",
+    "kind": "agent-identity",
+    "state": "enabled",
+    "owners": [
+      {
+        "id": "92b12a36-5eb3-5c3a-8675-d9dd5a841e71",
+        "name": null,
+        "upn": "jo.lindqvist@example.invalid"
+      }
+    ],
+    "sponsors": [
+      {
+        "id": "8fc018f8-461a-5337-b6de-832269f8a5e0",
+        "name": null,
+        "upn": "alex.rivera@example.invalid"
+      }
+    ],
+    "sources": [
+      "registry identity"
+    ],
+    "activity": {},
+    "last_activity": null,
+    "devices": null
+  },
+  {
+    "key": "d80c9150-38f6-5fea-9a83-b867e24fda06",
+    "agent_id": "d80c9150-38f6-5fea-9a83-b867e24fda06",
+    "name": "Meeting Notes Agent",
+    "aliases": [
+      "meeting notes agent"
+    ],
+    "blueprint_id": "58991db2-4577-5267-a563-f73806847b10",
+    "platform": "Copilot Studio",
+    "kind": "agent-identity",
+    "state": "enabled",
+    "owners": [
+      {
+        "id": "8fc018f8-461a-5337-b6de-832269f8a5e0",
+        "name": null,
+        "upn": "alex.rivera@example.invalid"
+      }
+    ],
+    "sponsors": [
+      {
+        "id": "7c0c0b1c-55f0-5e11-9439-801ffcd74917",
+        "name": null,
+        "upn": "sam.okafor@example.invalid"
+      }
+    ],
+    "sources": [
+      "registry identity"
+    ],
+    "activity": {
+      "entra": {
+        "last": "2026-01-12T12:00:00+00:00",
+        "records": 3
+      }
+    },
+    "last_activity": "2026-01-12T12:00:00+00:00",
+    "devices": null
+  },
+  {
+    "key": "86977002-0caf-5025-ae35-d039949862f4",
+    "agent_id": "86977002-0caf-5025-ae35-d039949862f4",
+    "name": "Forms Assistant",
+    "aliases": [
+      "forms assistant"
+    ],
+    "blueprint_id": "017bc3f5-ec73-53a6-8685-b9226caa78c1",
+    "platform": "Foundry",
+    "kind": "agent-identity",
+    "state": "enabled",
+    "owners": [
+      {
+        "id": "7c0c0b1c-55f0-5e11-9439-801ffcd74917",
+        "name": null,
+        "upn": "sam.okafor@example.invalid"
+      }
+    ],
+    "sponsors": [
+      {
+        "id": "92b12a36-5eb3-5c3a-8675-d9dd5a841e71",
+        "name": null,
+        "upn": "jo.lindqvist@example.invalid"
+      }
+    ],
+    "sources": [
+      "registry identity"
+    ],
+    "activity": {},
+    "last_activity": null,
+    "devices": null
+  },
+  {
+    "key": "package:p1",
+    "agent_id": null,
+    "name": "Vendor Support Bot",
+    "aliases": [
+      "vendor support bot"
+    ],
+    "blueprint_id": null,
+    "platform": "AmazonBedrock",
+    "kind": "package-only",
+    "state": "enabled",
+    "owners": [],
+    "sponsors": null,
+    "sources": [
+      "registry package"
+    ],
+    "activity": {},
+    "last_activity": null,
+    "devices": null
+  },
+  {
+    "key": "local:vendor:coding assistant",
+    "agent_id": null,
+    "name": "Coding Assistant",
+    "aliases": [
+      "coding assistant"
+    ],
+    "blueprint_id": null,
+    "platform": "Local",
+    "kind": "local",
+    "state": "observed",
+    "owners": null,
+    "sponsors": null,
+    "sources": [
+      "Defender alert evidence"
+    ],
+    "activity": {
+      "security": {
+        "last": "2026-01-14T12:00:00+00:00",
+        "records": 2
+      }
+    },
+    "last_activity": "2026-01-14T12:00:00+00:00",
+    "devices": [
+      "DEVICE-01"
+    ]
+  }
+]

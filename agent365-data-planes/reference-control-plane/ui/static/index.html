@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reference Control Plane</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{--bg:#0f1419;--panel:#171e26;--line:#2a3441;--text:#e6edf3;--mute:#8b98a8;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--info:#58a6ff;--agent:#ffa657;
+        --p1:#a371f7;--p2:#ffa657;--p3:#f85149;--p4:#3fb950;--p5:#58a6ff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+  header{padding:14px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  header h1{font-size:18px;margin:0;font-weight:600}
+  .badge{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+  main{padding:18px 22px;max-width:1500px;margin:0 auto}
+  .tiles{display:grid;grid-template-columns:repeat(5,minmax(190px,1fr));gap:12px}
+  .tile{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--c,var(--line));border-radius:8px;padding:12px 14px;cursor:pointer}
+  .tile.sel{outline:2px solid var(--c)}
+  .tile .n{font-size:12px;color:var(--mute)} .tile .v{font-size:16px;font-weight:600;margin:2px 0} .tile .s{font-size:12px;color:var(--mute)}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mute);margin-right:6px}
+  .delivering .dot{background:var(--ok)} .idle .dot{background:var(--ok)} .stalled .dot,.waiting .dot{background:var(--warn)} .error .dot{background:var(--bad)}
+  .nums{display:flex;gap:14px;margin-top:6px;font-size:12px;color:var(--mute)} .nums b{color:var(--text);font-size:15px;display:block}
+  .bar{display:flex;gap:10px;align-items:center;margin:16px 0 10px;flex-wrap:wrap}
+  input[type=text],select{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:7px 10px}
+  input[type=text]{min-width:260px} label{color:var(--mute);font-size:13px;display:flex;gap:6px;align-items:center}
+  button{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:6px 12px;cursor:pointer} button:hover{border-color:var(--info)}
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:12px;color:var(--mute);font-weight:600;background:#121820;position:sticky;top:0}
+  tr.row{cursor:pointer} tr.row:hover{background:#1d2631}
+  .mono{font-family:Consolas,monospace;font-size:12px} .mute{color:var(--mute)} .ok{color:var(--ok)} .bad{color:var(--bad)}
+  .agent{color:var(--agent);font-size:11px;border:1px solid var(--agent);border-radius:4px;padding:0 5px;margin-left:6px}
+  .prompt{color:var(--info);font-size:11px;border:1px solid var(--info);border-radius:4px;padding:0 5px;margin-left:6px}
+  .said{background:#0b0f14;border:1px solid var(--line);border-left:3px solid var(--info);border-radius:6px;padding:8px 10px;margin:6px 0;white-space:pre-wrap;word-break:break-word}
+  .pill{font-size:11.5px;border-radius:999px;padding:1px 9px;color:#0b0f14;font-weight:600;white-space:nowrap}
+  section.cov{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:18px 0}
+  section.cov h2{margin:0 0 8px;font-size:14px}
+  #drawer{position:fixed;top:0;right:0;width:min(720px,94vw);height:100%;background:var(--panel);border-left:1px solid var(--line);transform:translateX(105%);transition:transform .18s;padding:16px;overflow:auto;z-index:5}
+  #drawer.open{transform:none} #drawer pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;font-size:12px;max-height:38vh}
+  h3{margin:14px 0 6px;font-size:13px;color:var(--mute);font-weight:600}
+  footer{color:var(--mute);font-size:12px;padding:16px 22px}
+  @media(max-width:1200px){.tiles{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Reference Control Plane</h1>
+  <span class="badge">Stage D: estate, reconciliation, transactions</span>
+  <span class="badge">Canonical store (PostgreSQL)</span>
+  <span class="badge" id="clock"></span>
+</header>
+<main>
+  <div class="tiles" id="tiles"><div class="tile"><div class="n">Loading</div><div class="v">...</div><div class="s">reading the stores</div></div></div>
+
+  <section class="cov">
+    <h2>Agent coverage: which planes hold records for one agent</h2>
+    <div class="bar" style="margin:0 0 10px"><select id="agentSel"></select><span class="mute" id="covNote"></span></div>
+    <table><thead><tr><th>Plane</th><th>Records</th><th>First record (UTC)</th><th>Last record (UTC)</th><th>Sources</th><th>To hub or feed</th><th>Stored</th></tr></thead><tbody id="cov"></tbody></table>
+  </section>
+
+  <div class="bar">
+    <input type="text" id="q" placeholder="Search action, agent, actor, correlation or trace id">
+    <select id="plane"><option value="">All planes</option></select>
+    <label><input type="checkbox" id="agentOnly" checked> Agent records only</label>
+    <select id="table"><option value="">All sources</option></select>
+    <button id="reload">Reload</button>
+    <span class="mute" id="count"></span>
+    <button id="logBtn">Access log</button>
+    <button id="txBtn">Transactions</button>
+    <button id="recBtn">Reconciliation</button>
+    <button id="cpBtn">Copilot requests</button>
+  </div>
+
+  <section class="cov" id="cpSec" hidden>
+    <h2>Copilot requests: one row per request, Microsoft 365 Copilot and Copilot Studio</h2>
+    <div class="bar" style="margin:0 0 10px"><select id="cpSource"><option value="">All sources</option><option value="CopilotInteractionExport">Microsoft 365 Copilot</option><option value="CopilotStudioTranscript">Copilot Studio</option></select><select id="cpHours"><option value="24">Last 24 hours</option><option value="48" selected>Last 48 hours</option><option value="168">Last 7 days</option><option value="720">Last 30 days</option></select><input type="text" id="cpQ" placeholder="Search user, prompt, answer, conversation"><button id="cpGo">Show</button><span class="mute" id="cpNote"></span></div>
+    <table><thead><tr><th>Start (UTC)</th><th>Source</th><th>User</th><th>App</th><th>Prompt</th><th>Answer</th><th>Steps</th><th>Prompt to last record</th><th>Purview audit</th></tr></thead><tbody id="cpRows"></tbody></table>
+    <p class="mute" style="margin:8px 0 0">Opening this view, or one request, is written to the access log. The prompt and answer text shows only when content storage is on. Microsoft 365 Copilot sends progress and reasoning notes before the answer; they are counted as steps and listed in the request. Purview audit: ● exact message (the audit record names this request's message), ◕ conversation, same time (the audit record names the same conversation and was written within minutes of the request), ◐ conversation (the same conversation, not that time, so it can belong to another request), ✕ none arrived yet (Purview can be hours late). A Copilot Studio transcript carries the person's object ID on their own messages; the reader resolves it to a sign-in name through Graph (`User.ReadBasic.All`). If a record has no name, the person shown comes from the linked Purview audit record.</p>
+  </section>
+
+  <section class="cov" id="txSec" hidden>
+    <h2>Transactions: one agent session, followed across the five planes</h2>
+    <div class="bar" style="margin:0 0 10px"><select id="txRun"></select><button id="txGo">Show</button><span class="mute" id="txNote"></span></div>
+    <table><thead><tr><th>Plane</th><th>Joined</th><th>Exact match</th><th>How the rest matched</th><th>Gate</th></tr></thead><tbody id="txSummary"></tbody></table>
+    <table style="margin-top:12px"><thead><tr><th>Transaction</th><th>Start (UTC)</th><th>Agent</th><th>Tool</th><th>Turns</th><th>1 Entra</th><th>2 Execution</th><th>3 Defender</th><th>4 Purview</th><th>5 Registry</th></tr></thead><tbody id="txRows"></tbody></table>
+    <p class="mute" style="margin:8px 0 0">● exact: the same identifier is in both records. ◐ agent and time: the same agent identity, in the window where the record can belong. ○ agent: a snapshot of the same agent identity. ◔ partial: some of the expected records have arrived. ✕ none found.</p>
+  </section>
+
+  <section class="cov" id="recSec" hidden>
+    <h2>Reconciliation: approved-agent list against the agents the planes delivered</h2>
+    <div class="bar" style="margin:0 0 10px"><select id="recKind"><option value="">All findings</option></select><button id="recGo">Reconcile</button><span class="mute" id="recNote"></span></div>
+    <table><thead><tr><th>Finding</th><th>Count</th></tr></thead><tbody id="recCounts"></tbody></table>
+    <table style="margin-top:12px"><thead><tr><th>Severity</th><th>Finding</th><th>Agent</th><th>What</th></tr></thead><tbody id="recRows"></tbody></table>
+  </section>
+
+  <section class="cov" id="accessSec" hidden>
+    <h2>Access log: who used this control plane</h2>
+    <div class="bar" style="margin:0 0 10px"><input type="text" id="logUser" placeholder="User contains"><select id="logCat"><option value="">All activity</option><option value="view-record">Raw records opened</option><option value="view-content">Copilot requests viewed</option><option value="list">Lists and searches</option><option value="remap">Remaps</option><option value="view-access-log">Access log views</option><option value="summary">Summaries</option><option value="open-ui">Page opens</option></select><select id="logHours"><option value="24">Last 24 hours</option><option value="168">Last 7 days</option><option value="720">Last 30 days</option></select><button id="logGo">Show</button><span class="mute" id="logNote"></span></div>
+    <table><thead><tr><th>User</th><th>Requests</th><th>Raw records opened</th><th>Copilot requests viewed</th><th>Last seen (UTC)</th></tr></thead><tbody id="logUsers"></tbody></table>
+    <table style="margin-top:12px"><thead><tr><th>Time (UTC)</th><th>User</th><th>From</th><th>What</th><th>Asked for</th><th>Rows</th><th>Status</th></tr></thead><tbody id="logRows"></tbody></table>
+  </section>
+  <table>
+    <thead><tr><th>Event time (UTC)</th><th>Plane</th><th>Source</th><th>Action</th><th>Actor</th><th>Agent</th><th>Outcome</th><th>To hub</th><th>Stored</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</main>
+<aside id="drawer"><button id="close">Close</button><div id="dBody"></div></aside>
+<footer>Every request to this control plane is recorded in an append-only access log (who, when, what was asked for). Polling by an open page is recorded at most once every five minutes per person. Records are stored unaltered (raw) and mapped to the common envelope (canonical). "To hub or feed" is the time from the activity to the moment the source made the record available; "Stored" is the time until the control plane stored it. Inventory records are snapshots, so they carry no delay.</footer>
+<script>
+const $ = id => document.getElementById(id);
+const COLORS = {entra: 'var(--p1)', execution: 'var(--p2)', security: 'var(--p3)', compliance: 'var(--p4)', inventory: 'var(--p5)'};
+const el = (tag, attrs, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) { if (k === 'class') e.className = v; else if (k === 'onclick') e.onclick = v; else e.setAttribute(k, v); } for (const k of kids) e.append(k instanceof Node ? k : document.createTextNode(k ?? '')); return e; };
+const fmtMs = ms => ms == null ? '' : ms < 1000 ? Math.round(ms) + ' ms' : ms < 90000 ? (ms / 1000).toFixed(1) + ' s' : ms < 5400000 ? Math.round(ms / 60000) + ' min' : (ms / 3600000).toFixed(1) + ' h';
+const fmtT = t => t ? t.replace('T', ' ').slice(0, 19) : '';
+const api = async (p, auto) => { const r = await fetch(p, auto ? {headers: {'X-RCP-Auto': '1'}} : {}); if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); };
+const STATE = {delivering: 'delivering', idle: 'up to date, idle', stalled: 'stalled', error: 'error', 'not started': 'not started'};
+let selPlane = '';
+
+async function loadStatus(auto) {
+  const s = await api('/api/status', auto === true), tiles = $('tiles'); tiles.replaceChildren();
+  for (const p of s.planes) {
+    const t = el('div', {class: 'tile ' + (selPlane === p.plane ? 'sel ' : '') + p.state, style: '--c:' + COLORS[p.plane], onclick: () => { selPlane = selPlane === p.plane ? '' : p.plane; $('plane').value = selPlane; loadStatus(); loadRows(); }},
+      el('div', {class: 'n'}, 'Plane ' + p.name.split(' ')[0]), el('div', {class: 'v'}, el('span', {class: 'dot'}), p.name.slice(2)),
+      el('div', {class: 's'}, (STATE[p.state] || p.state) + (p.error ? ': ' + p.error.slice(0, 60) : '')),
+      el('div', {class: 'nums'}, el('div', {}, el('b', {}, p.total ?? 0), 'records'), el('div', {}, el('b', {}, p.agent_records ?? 0), 'agent'),
+         el('div', {}, el('b', {}, p.source_delay_median_ms != null ? fmtMs(p.source_delay_median_ms) : '-'), 'to hub')),
+      el('div', {class: 's'}, p.own_delay_samples ? 'control plane ' + fmtMs(p.own_delay_median_ms) + ' (' + p.own_delay_samples + ' live)' : 'last poll ' + fmtT(p.last_poll)),
+      el('div', {class: 's'}, p.last_enqueued_time ? 'read up to ' + fmtT(p.last_enqueued_time) : ''));
+    tiles.append(t);
+  }
+  const sel = $('table'), cur = sel.value; sel.replaceChildren(el('option', {value: ''}, 'All sources'));
+  for (const b of s.byTable.filter(b => !selPlane || b.plane === selPlane)) sel.append(el('option', {value: b.source_table}, b.source_table + ' (' + b.n + ')'));
+  sel.value = cur;
+  const ps = $('plane'); if (ps.options.length === 1) for (const p of s.planes) ps.append(el('option', {value: p.plane}, p.name));
+}
+async function loadRows(auto) {
+  const p = new URLSearchParams({limit: 300, agent: $('agentOnly').checked, q: $('q').value, table: $('table').value, plane: $('plane').value});
+  const a = await api('/api/events?' + p, auto === true), tb = $('rows'); tb.replaceChildren(); $('count').textContent = a.length + ' shown';
+  for (const e of a) {
+    tb.append(el('tr', {class: 'row', onclick: () => openRow(e.event_id)},
+      el('td', {class: 'mono'}, fmtT(e.event_time)), el('td', {}, el('span', {class: 'pill', style: 'background:' + COLORS[e.plane]}, e.plane)),
+      el('td', {class: 'mute'}, e.source_table), el('td', {}, e.summary || e.operation || e.action, e.is_agent ? el('span', {class: 'agent'}, 'Agent') : '', e.ids && e.ids.hasPrompt ? el('span', {class: 'prompt', title: e.ids.promptStored ? 'Carries a prompt' : 'Carries a prompt, text not stored'}, 'Prompt') : ''),
+      el('td', {}, e.actor || ''), el('td', {class: 'mono'}, e.agent_id ? e.agent_id.slice(0, 8) : ''), el('td', {}, e.outcome || ''),
+      el('td', {class: 'mute'}, e.enqueued_time && e.event_time ? fmtMs(Date.parse(e.enqueued_time) - Date.parse(e.event_time)) : ''),
+      el('td', {class: 'mute'}, e.plane === 'inventory' ? '' : fmtMs(e.latency_ms))));
+  }
+}
+async function loadAgents(auto) {
+  const a = await api('/api/agents', auto === true), sel = $('agentSel'), cur = sel.value; sel.replaceChildren();
+  for (const x of a) sel.append(el('option', {value: x.agent_id}, `${x.label || x.agent_id.slice(0, 8)}  [${x.planes.length} planes: ${x.planes.join(', ')}]`));
+  if (cur) sel.value = cur; if (a.length) loadCoverage(auto);
+}
+async function loadCoverage(auto) {
+  const id = $('agentSel').value; if (!id) return;
+  const c = await api('/api/coverage?agent_id=' + id, auto === true), tb = $('cov'); tb.replaceChildren();
+  const have = c.planes.filter(p => p.records > 0).length; $('covNote').textContent = have + ' of 5 planes hold records for this agent';
+  for (const p of c.planes) tb.append(el('tr', {}, el('td', {}, el('span', {class: 'pill', style: 'background:' + COLORS[p.plane]}, p.name)),
+    el('td', {class: p.records ? 'ok' : 'bad'}, p.records ? String(p.records) : 'none'), el('td', {class: 'mono'}, fmtT(p.first_event)), el('td', {class: 'mono'}, fmtT(p.last_event)),
+    el('td', {class: 'mute'}, p.sources || ''), el('td', {class: 'mute'}, fmtMs(p.source_delay_median_ms)), el('td', {class: 'mute'}, p.plane === 'inventory' ? '' : fmtMs(p.stored_delay_median_ms))));
+}
+async function loadAccess() {
+  const p = new URLSearchParams({user: $('logUser').value, category: $('logCat').value, hours: $('logHours').value, limit: 300});
+  let a; try { a = await api('/api/access-log?' + p); } catch (e) { $('logNote').textContent = 'Not available: ' + e.message; return; }
+  $('logNote').textContent = a.items.length + ' shown' + (a.writeFailuresSinceStart ? '; ' + a.writeFailuresSinceStart + ' log writes failed since start' : '');
+  const u = $('logUsers'); u.replaceChildren();
+  for (const x of a.users) u.append(el('tr', {}, el('td', {}, x.user_name || ''), el('td', {}, String(x.requests)), el('td', {class: x.records_opened ? 'ok' : 'mute'}, String(x.records_opened)), el('td', {class: x.copilot_viewed ? 'ok' : 'mute'}, String(x.copilot_viewed)), el('td', {class: 'mono'}, fmtT(x.last_seen))));
+  const r = $('logRows'); r.replaceChildren();
+  for (const x of a.items) r.append(el('tr', {}, el('td', {class: 'mono'}, fmtT(x.at)), el('td', {}, x.user_name || ''), el('td', {class: 'mute'}, x.client_ip || ''),
+    el('td', {}, x.category + (x.sampled ? ' (sampled)' : '')), el('td', {class: 'mono'}, x.target ? x.target.slice(0, 12) : (x.query || '').slice(0, 60)),
+    el('td', {class: 'mute'}, x.rows_returned ?? ''), el('td', {class: 'mute'}, x.status ?? '')));
+}
+const MATCH = {exact: ['●', 'var(--ok)', 'exact'], 'agent+time': ['◐', 'var(--info)', 'agent and time'], agent: ['○', 'var(--info)', 'agent'], partial: ['◔', 'var(--warn)', 'partial'], none: ['✕', 'var(--bad)', 'none']};
+const SEV = {high: 'var(--bad)', medium: 'var(--warn)', low: 'var(--info)', info: 'var(--mute)'};
+const PNAMES = {entra: '1 Entra', execution: '2 Execution', security: '3 Defender', compliance: '4 Purview', inventory: '5 Registry'};
+const matchCell = p => { const m = MATCH[p.match] || MATCH.none; return el('td', {style: 'color:' + m[1], title: (p.via || m[2]) + (p.expected ? ' (' + p.records + ' of ' + p.expected + ')' : '')}, m[0] + ' ' + m[2]); };
+const pct = x => x == null ? '' : Math.round(x * 100) + '%';
+
+async function loadRuns() {
+  const runs = await api('/api/runs'), sel = $('txRun'), cur = sel.value; sel.replaceChildren(el('option', {value: ''}, 'Sessions found in the spans (last 48 hours)'));
+  for (const r of runs) sel.append(el('option', {value: r.run_id}, `${r.run_id}: ${r.transactions} scripted transactions${r.description ? ' (' + r.description + ')' : ''}`));
+  sel.value = cur || (runs.length ? runs[0].run_id : '');
+}
+async function loadTx() {
+  const t = await api('/api/transactions?run_id=' + encodeURIComponent($('txRun').value)), s = t.summary;
+  $('txNote').textContent = `${s.transactions} transactions, ${s.complete} joined in all five planes. Target ${pct(s.target)} per plane. ` + (s.transactions ? (s.passed ? 'Gate passed.' : 'Gate not passed yet (Purview and Defender can be late).') : '');
+  const sb = $('txSummary'); sb.replaceChildren();
+  for (const p of ['entra', 'execution', 'security', 'compliance', 'inventory']) {
+    const x = s.planes[p], how = Object.entries(x.counts).map(([k, v]) => v + ' ' + (MATCH[k] ? MATCH[k][2] : k)).join(', ');
+    sb.append(el('tr', {}, el('td', {}, el('span', {class: 'pill', style: 'background:' + COLORS[p]}, PNAMES[p])), el('td', {class: s.gate[p] ? 'ok' : 'bad'}, pct(x.joinedRate)), el('td', {}, pct(x.exactRate)), el('td', {class: 'mute'}, how), el('td', {class: s.gate[p] ? 'ok' : 'bad'}, s.gate[p] ? 'met' : 'not met')));
+  }
+  const tb = $('txRows'); tb.replaceChildren();
+  for (const it of t.items) {
+    tb.append(el('tr', {class: 'row', onclick: () => openTx(it.session_id)}, el('td', {class: 'mono'}, it.tx_id), el('td', {class: 'mono'}, fmtT(it.start)), el('td', {class: 'mono'}, (it.agent_id || '').slice(0, 8)),
+      el('td', {}, it.tool || ''), el('td', {}, String(it.turns ?? '')), ...['entra', 'execution', 'security', 'compliance', 'inventory'].map(p => matchCell(it.planes[p]))));
+  }
+}
+async function openTx(session) {
+  const d = await api('/api/transaction?session_id=' + encodeURIComponent(session) + '&run_id=' + encodeURIComponent($('txRun').value)), b = $('dBody'); b.replaceChildren();
+  const tx = d.transaction;
+  const first = d.records.find(r => r.ids && r.ids.hasPrompt);
+  b.append(el('h3', {}, 'Transaction ' + tx.tx_id), el('div', {class: 'mute'}, `session ${tx.session_id}, agent ${tx.agent_id || ''}, ${tx.turns ?? ''} turns, tool ${tx.tool || ''}`),
+    el('div', {class: 'mute'}, tx.token_correlation_id ? 'token correlation ID ' + tx.token_correlation_id : ''), el('h3', {}, 'Records matched to this transaction, in time order'));
+  const tb = el('tbody');
+  if (first) { try { const f = await api('/api/event/' + first.event_id); if (f.content && f.content.input) { b.append(el('h3', {}, 'Prompt that started this transaction')); for (const m of f.content.input) b.append(el('div', {class: 'said'}, m.text)); } } catch (e) {} }
+  for (const r of d.records) tb.append(el('tr', {class: 'row', onclick: () => openRow(r.event_id)}, el('td', {class: 'mono'}, fmtT(r.event_time)), el('td', {}, el('span', {class: 'pill', style: 'background:' + COLORS[r.plane]}, r.plane)),
+    el('td', {}, r.summary || r.operation || '', r.is_agent ? el('span', {class: 'agent'}, 'Agent') : '', r.ids && r.ids.hasPrompt ? el('span', {class: 'prompt'}, 'Prompt') : ''), (() => { const m = MATCH[r.matched_by] || MATCH.none; return el('td', {style: 'color:' + m[1], title: r.matched_via || ''}, m[0] + ' ' + m[2]); })()));
+  b.append(el('table', {}, el('thead', {}, el('tr', {}, el('th', {}, 'Time (UTC)'), el('th', {}, 'Plane'), el('th', {}, 'Record'), el('th', {}, 'Matched by'))), tb));
+  $('drawer').classList.add('open');
+}
+const PV = {'exact message': ['●', 'var(--ok)'], 'conversation, same time': ['◕', 'var(--info)'], conversation: ['◐', 'var(--warn)'], none: ['✕', 'var(--mute)']};
+async function loadCp() {
+  $('cpNote').textContent = 'loading';
+  const p = new URLSearchParams({hours: $('cpHours').value, source: $('cpSource').value, q: $('cpQ').value, limit: 300}), a = await api('/api/copilot/requests?' + p), tb = $('cpRows'); tb.replaceChildren();
+  $('cpNote').textContent = a.length + ' requests';
+  for (const r of a) { const m = PV[r.purview.match] || PV.none;
+    tb.append(el('tr', {class: 'row', onclick: () => openCp(r)}, el('td', {class: 'mono'}, fmtT(r.start)), el('td', {}, r.source), el('td', {}, r.user || ''), el('td', {class: 'mute'}, [r.app, r.agent].filter(Boolean).join(' · ')),
+      el('td', {}, r.prompt || (r.prompt_stored === false ? '(text not stored)' : ''), el('span', {class: 'prompt'}, 'Prompt')), el('td', {}, r.answer || ''), el('td', {class: 'mono'}, r.steps ? String(r.steps) : ''),
+      el('td', {class: 'mono'}, fmtMs(r.took_ms)), el('td', {style: 'color:' + m[1], title: r.purview.match}, m[0] + ' ' + r.purview.match))); }
+}
+async function openCp(r) {
+  const d = await api('/api/copilot/request?' + new URLSearchParams({source_table: r.source_table, conversation_id: r.conversation_id, request_id: r.request_id})), b = $('dBody'); b.replaceChildren();
+  b.append(el('h3', {}, d.source), el('div', {class: 'mute'}, `${d.user || ''}  ${[d.app, d.agent].filter(Boolean).join(' · ')}  started ${fmtT(d.start)} UTC  prompt to last record ${fmtMs(d.took_ms) || 'n/a'}`), el('div', {class: 'mute mono'}, 'conversation ' + d.conversation_id), el('div', {class: 'mute mono'}, 'request ' + d.request_id));
+  b.append(el('h3', {}, 'Prompt'), d.prompt ? el('div', {class: 'said'}, d.prompt) : el('div', {class: 'mute'}, 'The text is not stored (content storage is off).'));
+  const pv = d.purview, m = PV[pv.match] || PV.none, noReply = !d.responses && pv.match === 'exact message' && pv.records.length && pv.records.every(a => a.responses === 0);
+  b.append(el('h3', {}, 'Answer'), d.answer ? el('div', {class: 'said'}, d.answer) : el('div', {class: 'mute'}, d.responses ? 'The text is not stored, or no answer with text has arrived.' : noReply ? 'Copilot gave no response: the Purview audit record for this request lists the prompt only.' : 'No response record has arrived yet.'));
+  b.append(el('h3', {}, 'Purview audit record'), el('div', {style: 'color:' + m[1]}, m[0] + ' ' + pv.match + (pv.match === 'conversation' ? ' (names the conversation but not this time, so it may belong to another request)' : pv.match === 'conversation, same time' ? ' (names this conversation, written within minutes of this request)' : pv.match === 'none' ? ': nothing has arrived for this conversation' : '')));
+  if (pv.records.length) { const t = el('tbody'); for (const a of pv.records) t.append(el('tr', {class: 'row', onclick: () => openRow(a.event_id)}, el('td', {class: 'mono'}, fmtT(a.event_time)), el('td', {}, a.summary || ''), el('td', {class: 'mono'}, a.prompts == null ? '' : `${a.prompts} prompt, ${a.responses} response`))); b.append(el('table', {}, el('thead', {}, el('tr', {}, el('th', {}, 'Time (UTC)'), el('th', {}, 'Record'), el('th', {}, 'Messages it lists'))), t)); }
+  b.append(el('h3', {}, 'Every message of this request, in time order (' + d.timeline.length + ')'));
+  const t = el('tbody'); for (const x of d.timeline) t.append(el('tr', {class: 'row', onclick: () => openRow(x.event_id)}, el('td', {class: 'mono'}, fmtT(x.time)), el('td', {}, x.kind + (x.is_answer ? ' (answer)' : '')), el('td', {class: x.text ? '' : 'mute'}, x.text || '(no text in this record)')));
+  b.append(el('table', {}, el('thead', {}, el('tr', {}, el('th', {}, 'Time (UTC)'), el('th', {}, 'Kind'), el('th', {}, 'Text'))), t));
+  $('drawer').classList.add('open');
+}
+async function loadRec() {
+  const r = await api('/api/reconcile');
+  if (!r.list) { $('recNote').textContent = r.message; return; }
+  $('recNote').textContent = `List "${r.list.name}" (${r.listRows} rows, loaded ${fmtT(r.list.loaded_at)} by ${r.list.loaded_by}) against ${r.estateAgents} agents: ${r.matchedClean} match cleanly, ${r.findings.length} findings.`;
+  const kinds = Object.keys(r.counts), sel = $('recKind'), cur = sel.value; sel.replaceChildren(el('option', {value: ''}, 'All findings'));
+  for (const k of kinds) sel.append(el('option', {value: k}, k + ' (' + r.counts[k] + ')')); sel.value = cur;
+  const cb = $('recCounts'); cb.replaceChildren(); for (const k of kinds) cb.append(el('tr', {}, el('td', {}, k), el('td', {}, String(r.counts[k]))));
+  const tb = $('recRows'); tb.replaceChildren();
+  for (const f of r.findings.filter(f => !cur || f.kind === cur)) tb.append(el('tr', {}, el('td', {}, el('span', {class: 'pill', style: 'background:' + SEV[f.severity]}, f.severity)), el('td', {}, f.kind), el('td', {}, f.name || '', f.agent_id ? el('span', {class: 'mono mute'}, '  ' + f.agent_id.slice(0, 8)) : ''), el('td', {class: 'mute'}, f.message)));
+}
+async function openRow(id) {
+  const d = await api('/api/event/' + id), b = $('dBody'); b.replaceChildren();
+  if (d.content) {
+    b.append(el('h3', {}, 'Prompt and content (stored because content storage is on)'));
+    for (const [k, label] of [['input', 'Prompt'], ['output', 'Response']]) for (const m of (d.content[k] || [])) b.append(el('div', {class: 'mute'}, label + ' (' + m.role + ')'), el('div', {class: 'said'}, m.text));
+    if (d.content.toolArguments) b.append(el('div', {class: 'mute'}, 'Tool arguments'), el('div', {class: 'said'}, d.content.toolArguments));
+  } else if (d.canonical.ids && d.canonical.ids.hasPrompt) b.append(el('h3', {}, 'Prompt'), el('div', {class: 'mute'}, 'This record carries a prompt, but its text is not stored (content storage is off).'));
+  b.append(el('h3', {}, 'Canonical record'), el('pre', {}, JSON.stringify(d.canonical, null, 2)), el('h3', {}, 'Raw record, exactly as received'), el('pre', {}, JSON.stringify(d.raw, null, 2)));
+  $('drawer').classList.add('open');
+}
+$('close').onclick = () => $('drawer').classList.remove('open');
+$('reload').onclick = () => { loadStatus(); loadRows(); loadAgents(); };
+$('logBtn').onclick = () => { const s = $('accessSec'); s.hidden = !s.hidden; if (!s.hidden) loadAccess(); };
+$('logGo').onclick = loadAccess;
+$('txBtn').onclick = async () => { const s = $('txSec'); s.hidden = !s.hidden; if (!s.hidden) { await loadRuns(); loadTx(); } };
+$('txGo').onclick = loadTx;
+$('recBtn').onclick = () => { const s = $('recSec'); s.hidden = !s.hidden; if (!s.hidden) loadRec(); };
+$('cpBtn').onclick = () => { const s = $('cpSec'); s.hidden = !s.hidden; if (!s.hidden) loadCp(); };
+$('cpGo').onclick = loadCp; $('cpQ').onkeydown = e => { if (e.key === 'Enter') loadCp(); };
+$('recGo').onclick = loadRec; $('recKind').onchange = loadRec;
+$('agentOnly').onchange = loadRows; $('table').onchange = loadRows; $('plane').onchange = () => { selPlane = $('plane').value; loadStatus(); loadRows(); };
+$('agentSel').onchange = loadCoverage; $('q').onkeydown = e => { if (e.key === 'Enter') loadRows(); };
+setInterval(() => $('clock').textContent = new Date().toLocaleTimeString(), 1000);
+$('reload').onclick();
+setInterval(() => { loadStatus(true); loadRows(true); loadAgents(true); }, 20000);
+</script>
+</body>
+</html>
