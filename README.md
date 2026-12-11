@@ -15,6 +15,7 @@ This is my repo of **hands-on demo builds for securing AI agents** on the Micros
 | **LangGraph agent on Amazon EKS with the Agent 365 SDK** | An open-source LangGraph agent runs on Kubernetes in AWS with a Microsoft Entra agent identity and **no stored secret**: Entra trusts the cluster's own token. It calls Azure OpenAI and Microsoft Graph as itself, is refused a permission it was not given, and emits Agent 365 telemetry. Written for people who are not AWS or Linux experts, with a **delete and rebuild** routine that takes the AWS cost to about $0 between demos, and Scout prompts to build it for you. | Microsoft Entra Agent ID (agent blueprint, agent identity, federated credential), Microsoft Agent 365 SDK and registry, Azure OpenAI, Microsoft Graph, Amazon EKS, LangGraph | [`langgraph-agent365-kubernetes-demo/`](langgraph-agent365-kubernetes-demo/README.md) |
 | **Purview DLP for Microsoft 365 Copilot** | Copilot refuses to use files labelled Customer PII, M&A or HR, refuses prompts containing an SSN or credit card number, and skips web search when a prompt contains a passport or licence number. A Finance-labelled file is still summarised (the control), and an unlabelled transcript with pasted PII shows the gap. Evidence in Purview Activity explorer. | Microsoft Purview DLP (Microsoft 365 Copilot location), sensitivity labels, Microsoft 365 Copilot, SharePoint | [`purview-copilot-dlp-demo/`](purview-copilot-dlp-demo/README.md) |
 | **Local Claude Code agent + MCP firewall** | Joins the two builds above. A local stub model is extended so Claude Code on the demo VM calls the MCP server through Global Secure Access: list accounts, balance and health are allowed, the PII export is blocked with a Connection ID. A dependency-free script agent runs the same calls and labels each ALLOWED or BLOCKED. Defender still blocks the prompt-injection string on the same agent. | Claude Code, Entra Global Secure Access (Internet Access, TLS inspection, MCP firewall), Defender for Endpoint AI agent runtime protection (Preview), MCP, Node.js | [`claude-codelocal-agent/`](claude-codelocal-agent/README.md) |
+| **Agent 365 observability: your own Azure Monitor + Event Hub fan-out** | Microsoft Agent 365's Agent activity sync (preview) streams agent runs, tool calls and model calls as OpenTelemetry traces into an Application Insights resource you own, queryable within minutes in Logs/Search. A diagnostic setting then fans the same data out to an Event Hub so any downstream consumer — SIEM, Function App, custom viewer — can read it without calling Microsoft Graph. | Microsoft Agent 365 (Agent activity sync, preview), Azure Application Insights (native OTLP ingestion, preview), Azure Monitor (Data Collection Rules/Endpoints), Azure Event Hubs, Azure RBAC | [`agent365-observability-eventhub-demo/`](agent365-observability-eventhub-demo/README.md) |
 
 ### Which one do I want?
 
@@ -23,6 +24,7 @@ This is my repo of **hands-on demo builds for securing AI agents** on the Micros
 - **Giving an open-source agent (LangGraph) a real Entra identity with no secrets, running outside Azure, and showing it in Agent 365:** start with the LangGraph on Amazon EKS demo.
 - **Stopping Copilot from using or leaking sensitive data (labelled files, SSNs and card numbers in prompts, web search):** start with the Purview DLP for Microsoft 365 Copilot demo.
 - **Seeing both controls act on one agent (network block on its MCP tool call, endpoint block on its prompt):** start with the Local Claude Code agent + MCP firewall demo, after building the two it joins.
+- **Getting agent activity out of Microsoft 365 and into your own monitoring stack or SIEM:** start with the Agent 365 observability demo.
 
 The first two are complementary. One enforces at the network edge, the other on the device. The local Claude Code agent demo puts both on the same agent. The LangGraph demo is about **identity and observability** for an agent that runs on someone else's infrastructure.
 
@@ -39,6 +41,7 @@ Every demo has a **`PROMPTS.md`** next to its guide: copy-paste prompts you can 
 | LangGraph agent on Amazon EKS with the Agent 365 SDK | [`langgraph-agent365-kubernetes-demo/PROMPTS.md`](langgraph-agent365-kubernetes-demo/PROMPTS.md): a one-prompt build, step prompts, cost-saving delete and rebuild prompts, and troubleshooting prompts |
 | Purview DLP for Microsoft 365 Copilot | [`purview-copilot-dlp-demo/PROMPTS.md`](purview-copilot-dlp-demo/PROMPTS.md): a context block, a one-prompt build, eleven stage prompts from labels to tear-down, troubleshooting prompts and a prompt for the live demo |
 | Local Claude Code agent + MCP firewall | [`claude-codelocal-agent/PROMPTS.md`](claude-codelocal-agent/PROMPTS.md): a context block, a one-prompt build, nine stage prompts from the CA check to tear-down, troubleshooting prompts and a prompt for the live demo |
+| Agent 365 observability: your own Azure Monitor + Event Hub fan-out | [`agent365-observability-eventhub-demo/PROMPTS.md`](agent365-observability-eventhub-demo/PROMPTS.md): a context block, a one-prompt build, seven stage prompts from creating the Application Insights resource to verification, troubleshooting prompts and a tear-down prompt |
 
 **How to use them**
 
@@ -90,4 +93,4 @@ Each demo gets its own folder named `<topic>-demo/` containing a `README.md` as 
 
 MIT. See [`LICENSE`](LICENSE). Use, copy and adapt freely. There is no warranty and no official support.
 
-*Last updated 13 November 2026.*
+*Last updated 10 December 2026.*
