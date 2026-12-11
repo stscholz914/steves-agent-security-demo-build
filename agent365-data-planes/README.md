@@ -214,14 +214,14 @@ Do not deduplicate early. Keep overlapping records until your rules are proven.
 ## Next Steps
 
 1. Confirm the Entra coverage matrix and the cross-plane correlation identifiers first. They are the basis for the transaction graph.
-2. Set up Entra diagnostic settings to a test Event Hub (the [Reference Control Plane](../reference-control-plane/README.md) scripts do this) and confirm agent sign-ins and audit events arrive.
+2. Set up Entra diagnostic settings to a test Event Hub (the Reference Control Plane scripts, in the separate private [`Agent-365-Eval`](https://github.com/stscholz914/Agent-365-Eval/blob/main/reference-control-plane/README.md) repo, do this) and confirm agent sign-ins and audit events arrive.
 3. Confirm the Defender and OTel items that decide whether those planes are production-ready.
 4. Build a proof of concept that joins one agent transaction across all five planes.
 5. Agree on correlation keys and authority rules with your identity, security, compliance, and data teams.
 
 ## What a real tenant showed (November 2026)
 
-These notes come from building the [Reference Control Plane](../reference-control-plane/README.md) against a test tenant. Details and evidence are in [`FINDINGS.md`](../reference-control-plane/FINDINGS.md).
+These notes come from building the Reference Control Plane against a test tenant. It lives in a separate, private repo: [`Agent-365-Eval`](https://github.com/stscholz914/Agent-365-Eval/blob/main/reference-control-plane/README.md). Details and evidence are in its [`FINDINGS.md`](https://github.com/stscholz914/Agent-365-Eval/blob/main/reference-control-plane/FINDINGS.md).
 
 | Plane | Observed |
 |---|---|
