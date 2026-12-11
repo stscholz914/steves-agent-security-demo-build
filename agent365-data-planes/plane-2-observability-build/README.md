@@ -152,7 +152,18 @@ This half is a plain Azure Monitor diagnostic setting — nothing Agent-365-spec
 
 ---
 
-## 6. Troubleshooting
+## 6. Showing this to a customer or stakeholder
+
+Once data is flowing, two practical options for putting it in front of someone else:
+
+- **Live screen-share, during a call.** Application Insights' own **Search** view (end-to-end transaction details: the agent run, then each model call and tool call, with durations) is presentable as-is — no separate tooling needed. Simplest option, zero extra setup.
+- **A lightweight read-only viewer, if people need self-serve access.** If you build a small app on top of this data (querying the Log Analytics workspace, or consuming the Event Hub), put it behind Entra ID authentication and make clear in the UI that it is read-only and shows non-production/test data only. Granting a specific person access then just means inviting them as a Microsoft Entra B2B guest in your tenant — no separate credential system needed, since the app's own authentication already requires nothing more than "is a signed-in, authenticated user."
+
+Either way, be deliberate about what is actually visible: if you turned on **Include prompts and responses** in step 4.4, confirm whoever sees this data is someone who should see full prompt/response content before you share your screen or grant access.
+
+---
+
+## 7. Troubleshooting
 
 | Symptom | Likely cause | What to do |
 |---|---|---|
@@ -165,7 +176,7 @@ This half is a plain Azure Monitor diagnostic setting — nothing Agent-365-spec
 
 ---
 
-## 7. Good to know
+## 8. Good to know
 
 - **This is a preview feature.** UI labels, role names (Agent365Observability / maven-prod) and endpoint formats can change — re-check Microsoft's current documentation if something in this guide stops matching what you see.
 - **Cost.** Data ingestion and retention in Application Insights / Log Analytics, and any Event Hub throughput units, are billed to your Azure subscription. There is no cost on the Microsoft 365 / Agent 365 side for this feature itself.
@@ -175,7 +186,7 @@ This half is a plain Azure Monitor diagnostic setting — nothing Agent-365-spec
 
 ---
 
-## 8. Tear it down
+## 9. Tear it down
 
 ```powershell
 # Remove the Event Hub fan-out
