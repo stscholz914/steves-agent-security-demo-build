@@ -44,7 +44,8 @@ flowchart LR
 
 - A **lab tenant**. Do not use production: the simulation deliberately triggers alerts and Defender automatic response.
 - **Microsoft 365 E5 or E7** licences. In eligible tenants Perception shows in the Defender portal navigation.
-- Roles: **Security Administrator** (sets up the agents), **Privileged Role Administrator** (grants the Recon Agent's Graph permissions), **Role Based Access Control Administrator** on the subscription (Recon's Azure roles). A Global Administrator covers all three.
+- Roles: **Security Administrator** (sets up the agents), **Privileged Role Administrator** (grants the Recon Agent's Graph permissions), **Role Based Access Control Administrator** on the subscription (Recon's Azure roles). A Global Administrator covers the last two but **not the first**: Perception setup needs the **Security Administrator** role assigned to the account (see Part 3, step 1).
+- An Azure subscription where the same account is **Owner**, in the tenant. Pay as you go (Part 3, step 3) bills to it and the portal only lists subscriptions you own.
 - **Microsoft Defender XDR** with unified RBAC active for at least one workload. For the best experience, **Defender for Cloud** with CSPM and Servers Plan 2 (Recon and Posture agents read it) and Defender for Servers on the VM subscription.
 - A **Windows 11 (or Windows Server) Azure VM**, **Entra joined and onboarded to Defender for Endpoint**, with the Defender Antivirus in Normal mode and real-time protection on. This is the "end-user device".
 - A demo end-user account that can sign in to that VM.
@@ -68,6 +69,7 @@ These cost me the most time. They are the difference between a smooth demo and a
 10. **Your own antivirus will flag the simulation script** if it contains the literal EICAR or AMSI test strings. The kit builds those strings at run time so the file itself is clean. Do not "simplify" that.
 11. **`bitsadmin /transfer` against a closed port retries forever** and hangs `az vm run-command`. The kit bounds it to 10 seconds.
 12. **The Defender portal may offer the wrong account** if a corporate profile is cached. Sign in with your lab admin explicitly.
+13. **A Global Administrator does not see the setup button.** Perception showed *Ask your administrator to set up Perception* with no **Set up Perception** button until the account was also assigned **Security Administrator**. Assign it in Entra (Part 3, step 1), then reload.
 
 ---
 
@@ -92,11 +94,21 @@ You should see an E5 or E7 SKU with free seats, the VM running, `Sense` and `Win
 
 ## Part 3: Set up Perception and the Triage Agent (portal)
 
-1. Sign in to https://security.microsoft.com as a Security Administrator and select **Perception**.
-2. If you see *Get Perception ready for your team*, select **Set up Perception**, then: enable **pay as you go**, confirm which workloads have Defender RBAC **Active**, and leave all agents selected. Setup creates a Microsoft Entra agent identity and agent user per agent.
-3. **Perception > Agents** should list the agents as **Active**. The Recon Agent will show **Unknown** with a notice that it needs more configuration. That is Part 4.
-4. Open the **Triage Agent**. Under *Supported alerts for automatic runs* select **Edit**, turn on **Cloud**, **Identity**, **Cloud app** and **Endpoint** (email and collaboration is already on), then **Update**. Reload and confirm all five show *Activated*.
-5. Check there is no Conditional Access policy or identity clean-up that blocks or disables **all agent identities or agent users**. If one does, agent sessions fail.
+**3a. Enable Perception in the tenant** (about 5 minutes; verified 14 December 2026 as a Global Administrator in a lab tenant).
+
+1. **Make sure your admin has Security Administrator.** In https://entra.microsoft.com go to **Roles & admins > Security Administrator > Add assignments**, select your lab admin, choose **Active** and **Permanently assigned**, enter a justification and **Assign**. Open the **Active assignments** tab and confirm the row. Skip this if the account already holds the role.
+2. **Sign in to the Defender portal as that admin.** Open `https://security.microsoft.com/?login_hint=<admin UPN>` (add `&tid=<TENANT_ID>`). If a corporate profile is cached and the portal opens in the wrong tenant, use a private window or clear the site's cookies first, then pick **Use another account**. Confirm the account menu shows the lab tenant before you continue. Select **Perception** in the navigation pane.
+3. If you see *Ask your administrator to set up Perception* with no button, the role in step 1 has not applied: wait a minute and reload. When you see *Get Perception ready for your team*, select **Set up Perception** (it prepares for up to a minute).
+4. **Step 1, pay as you go:** keep the suggested setup name (`perceptionpayasyougo`), pick the cloud subscription you own and the resource group, optionally select **Estimate costs**, then **Enable pay as you go**. Wait for *Pay as you go is enabled for the selected subscription* and select **Next**. Without this, every Perception experience is blocked.
+5. **Step 2, connect security workloads:** the list shows Defender RBAC **Active** or **Not active** per workload. At least one must be Active. Select **Next**. Only use **Manage Defender RBAC** if you mean to switch a workload to unified RBAC, because that changes who can see that workload's data today.
+6. **Step 3, set up agents:** leave every agent and the three permission settings at their defaults (dynamic run access on, all device groups, Sentinel data), then select **Set up agents**. It runs one agent at a time and takes about 1 to 2 minutes. Six agents reach **Ready**. The **Recon Agent** ends as **Configuration needed**, which is expected (Part 4).
+7. Select **Start Perception**. You land on **Perception > Sessions** with the playbook picker.
+
+**3b. Check and tune**
+
+1. **Perception > Agents** should list the agents as **Active**. The Recon Agent will show **Unknown** or *Configuration needed* with a notice that it needs more configuration. That is Part 4.
+2. Open the **Triage Agent**. Under *Supported alerts for automatic runs* select **Edit**, turn on **Cloud**, **Identity**, **Cloud app** and **Endpoint** (email and collaboration is already on), then **Update**. Reload and confirm all five show *Activated*.
+3. Setup created a Microsoft Entra agent identity and agent user per agent. Check there is no Conditional Access policy or identity clean-up (including the Entra Agent ID default inactivity policy) that blocks or disables **all agent identities or agent users**. If one does, agent sessions fail.
 
 > If you use Defender for Endpoint **device groups**, add the agent identities (through an Entra security group) to every device group. In my tenant the VM was in the ungrouped bucket, which the agents can read.
 

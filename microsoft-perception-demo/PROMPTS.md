@@ -81,7 +81,12 @@ running, whether Defender for Endpoint is onboarded and healthy on it, and when 
 ### Stage 3: Perception and Triage Agent setup (Part 3)
 
 ```text
-Check the account menu first. In the Defender portal open Perception and tell me whether setup is done. List every agent with its
+Sign in to the Defender portal as <lab admin UPN> (use login_hint, and check the account menu shows the lab tenant, not a
+corporate profile). If Perception says "Ask your administrator to set up Perception", check in Entra whether that account holds
+Security Administrator; if not, tell me and, once I agree, assign it as Active and permanent. Then run Set up Perception: show me the
+pay as you go subscription and resource group before you select Enable pay as you go, leave the Defender RBAC list alone, keep every
+agent and the default permission settings, wait for the agents to reach Ready (Recon will say Configuration needed), and Start Perception.
+Then open Perception and tell me whether setup is done. List every agent with its
 status. Then open the Triage Agent, select Edit under Supported alerts for automatic runs, and tell me what is on and off. Ask me,
 then turn on cloud, identity, cloud app and endpoint alerts, update, reload and show me all five Activated. Also tell me whether any
 Conditional Access policy targets all agent identities or agent users.
