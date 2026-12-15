@@ -1,0 +1,29 @@
+{
+  "tenantId": "<TENANT_ID>",
+  "namespace": "<EVENT_HUBS_NAMESPACE>.servicebus.windows.net",
+  "hubs": {
+    "entra": "entra-agent-identity",
+    "otel": "agent365-otel-execution",
+    "defender": "defender-agent-security"
+  },
+  "lookbackMinutes": 180,
+  "pollSeconds": 120,
+  "port": 8750,
+  "probeCredsFile": "<OPTIONAL: path to a JSON file with tenant, clientId, secret. Keep it outside any synced or shared folder. Not used when hosted with a managed identity.>",
+  "inventoryNameFilter": ".",
+  "purviewContentTypes": ["Audit.General", "DLP.All"],
+  "purviewScope": ["<AGENT_ID_OR_NAME_PATTERN>", "Agent365", "Copilot ?Studio"],
+  "agentRegex": "<AGENT_ID_OR_NAME_PATTERN>|AIMCP|Agent365|Copilot ?Studio",
+  "stageNotes": {
+    "entra": "Stage A: delivery is proven; if empty, no agent has been created or changed in the lookback window.",
+    "execution": "Stage C: run an SDK agent so execution spans appear.",
+    "security": "Stage A: add the alert and behavior tables to the Defender streaming setting.",
+    "compliance": "Stage D: audit records can take up to 12 hours to appear after the subscription starts.",
+    "inventory": "Stage E: agent identities appear once an agent is registered."
+  },
+  "mask": [
+    {"pattern": "<TENANT_ID>", "replacement": "<tenant-id>"},
+    {"pattern": "<SUBSCRIPTION_ID>", "replacement": "<subscription-id>"},
+    {"pattern": "<EVENT_HUBS_NAMESPACE>", "replacement": "<event-hubs-namespace>"}
+  ]
+}

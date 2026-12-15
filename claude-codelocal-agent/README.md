@@ -2,11 +2,11 @@
 
 Give the **Claude Code** demo VM a real job: call the demo **MCP server** through Global Secure Access (GSA) and watch the MCP firewall **allow three tools and block the risky one**, from a Claude Code window and from a small script agent. Still no Claude subscription or API key.
 
-This demo **joins two other builds**: the GSA MCP firewall guide now lives in the Agent 365 Eval repository and the Claude Code + Defender demo is in this repo. Build those first:
+This demo **joins two other builds in this repo**. Build those first:
 
 | Build | What it gives you | Folder |
 |---|---|---|
-| **GSA MCP firewall** | The MCP server on Azure App Service, the GSA Internet Access and MCP firewall policy, TLS inspection | [`setup/gsa-mcp-firewall-demo/`](https://github.com/stscholz914/Agent-365-Eval/tree/main/setup/gsa-mcp-firewall-demo/README.md) in the Agent 365 Eval repository |
+| **GSA MCP firewall** | The MCP server on Azure App Service, the GSA Internet Access and MCP firewall policy, TLS inspection | [`gsa-mcp-firewall-demo/`](../gsa-mcp-firewall-demo/README.md) |
 | **Claude Code + Defender AI agent runtime protection** | A Windows VM with Claude Code, Defender for Endpoint and a local stub model | [`claude-code-defender-demo/`](../claude-code-defender-demo/README.md) |
 
 **Want an AI agent to do this for you?** See [PROMPTS.md](PROMPTS.md) for ready-made Microsoft Scout prompts.
@@ -231,7 +231,7 @@ claude -p 'Show the balance for ACC-1002' --allowedTools 'mcp__demo-tools'
 ## Part 7 — Show the evidence
 
 - **In the window:** the *Blocked by Microsoft Entra Internet Access policy* message and its **Connection ID**.
-- **In GSA:** look for the blocked call in the Global Secure Access traffic logs, as described in the [GSA MCP firewall guide](https://github.com/stscholz914/Agent-365-Eval/tree/main/setup/gsa-mcp-firewall-demo/README.md), and in Sentinel if you connected it there. Search with the time of the call or the Connection ID from the message.
+- **In GSA:** look for the blocked call in the Global Secure Access traffic logs, as described in the [GSA MCP firewall guide](../gsa-mcp-firewall-demo/README.md), and in Sentinel if you connected it there. Search with the time of the call or the Connection ID from the message.
 - **In Defender:** the prompt-injection alert from the [Claude Code + Defender guide](../claude-code-defender-demo/README.md), and Claude Code under **Agents → Local agents**.
 
 ---

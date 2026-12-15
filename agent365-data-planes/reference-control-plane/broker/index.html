@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reference Control Plane: action broker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{--bg:#0f1419;--panel:#171e26;--line:#2a3441;--text:#e6edf3;--mute:#8b98a8;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--info:#58a6ff;--t0:#58a6ff;--t1:#ffa657;--t2:#f85149}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+  header{padding:14px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  header h1{font-size:18px;margin:0;font-weight:600}
+  .badge{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+  .badge.warn{color:var(--warn);border-color:var(--warn)} .badge.bad{color:var(--bad);border-color:var(--bad)}
+  main{padding:18px 22px;max-width:1400px;margin:0 auto;display:grid;grid-template-columns:minmax(340px,430px) 1fr;gap:18px}
+  @media(max-width:1000px){main{grid-template-columns:1fr}}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+  h2{font-size:14px;margin:0 0 10px;font-weight:600}
+  label{display:block;color:var(--mute);font-size:12px;margin:10px 0 3px}
+  select,input[type=text]{width:100%;background:#0f1419;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:7px 9px;font:inherit}
+  button{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:6px 14px;cursor:pointer;font:inherit}
+  button:hover{border-color:var(--info)} button:disabled{opacity:.45;cursor:not-allowed}
+  button.go{border-color:var(--ok);color:var(--ok)} button.stop{border-color:var(--bad);color:var(--bad)}
+  .tier{font-size:11.5px;border-radius:999px;padding:1px 9px;font-weight:600;color:#0b0f14}
+  .tier0{background:var(--t0)} .tier1{background:var(--t1)} .tier2{background:var(--t2)}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:13px}
+  th{font-size:12px;color:var(--mute);font-weight:600}
+  .mono{font-family:Consolas,monospace;font-size:12px;word-break:break-all}
+  .mute{color:var(--mute)} .ok{color:var(--ok)} .bad{color:var(--bad)} .warn{color:var(--warn)}
+  .card{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0 0 10px;background:#121820}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+  .legend div{margin:3px 0;color:var(--mute);font-size:12.5px}
+  #msg{min-height:20px;margin-top:8px;font-size:13px}
+  .full{grid-column:1/-1}
+</style>
+</head>
+<body>
+<header>
+  <h1>Reference Control Plane: action broker</h1>
+  <span class="badge warn">Writes to the evaluation tenant</span>
+  <span class="badge" id="who"></span>
+  <span class="badge" id="mode"></span>
+</header>
+<main>
+  <div>
+    <section>
+      <h2>Propose a command</h2>
+      <label for="action">Command</label>
+      <select id="action"></select>
+      <label for="target" id="targetLabel">Target</label>
+      <select id="target"></select>
+      <div id="extra"></div>
+      <label for="reason">Reason (kept in the audit log)</label>
+      <input type="text" id="reason" maxlength="300" placeholder="for example: prompt injection alert on this agent">
+      <div class="row"><button id="propose" class="go">Propose</button><button id="reload">Reload targets</button></div>
+      <div id="msg"></div>
+    </section>
+    <section style="margin-top:18px">
+      <h2>Risk signals</h2>
+      <div id="sigStatus" class="mute">Loading...</div>
+      <div class="legend"><div>A matching Defender alert creates a <b>proposal</b>. It never runs by itself: a person approves it here, and it only ever targets an agent identity or package, never a device or user.</div></div>
+      <div class="row"><button id="sigCheck">Check alerts now</button></div>
+      <label for="alertId">Replay an existing alert (approvers only)</label>
+      <input type="text" id="alertId" placeholder="alert id">
+      <div class="row"><button id="sigReplay">Replay as a new signal</button></div>
+      <div id="sigRecent" style="margin-top:8px"></div>
+    </section>
+    <section style="margin-top:18px">
+      <h2>Tiers</h2>
+      <div class="legend">
+        <div><span class="tier tier0">Tier 0</span> Annotate (incident tags). Runs at once.</div>
+        <div><span class="tier tier1">Tier 1</span> Reversible containment (disable an agent, block a package). An approver confirms.</div>
+        <div><span class="tier tier2">Tier 2</span> Policy change (Conditional Access). A different approver than the requester, report-only first.</div>
+        <div style="margin-top:8px">Every change is read back to verify it, and written to the audit log. The viewer shows the matching Entra and Defender records.</div>
+      </div>
+    </section>
+  </div>
+  <div>
+    <section>
+      <h2>Proposals</h2>
+      <div id="props"><span class="mute">None yet.</span></div>
+    </section>
+    <section style="margin-top:18px">
+      <h2>Audit log</h2>
+      <table><thead><tr><th>Time (UTC)</th><th>Who</th><th>Event</th><th>Detail</th></tr></thead><tbody id="audit"></tbody></table>
+    </section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let ME = null, TG = null;
+const TARGET_KIND = {
+  "incident.tag": "incidents", "agent.disable": "agents", "agent.enable": "agents",
+  "package.block": "packages", "package.unblock": "packages",
+  "ca.quarantine_agent": "agents", "ca.release_policy": "policies"
+};
+const PARAM = {incidents: "incidentId", agents: "agentId", packages: "packageId", policies: "policyId"};
+
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (k === "class") e.className = v; else if (k === "onclick") e.onclick = v; else e.setAttribute(k, v); }
+  for (const k of kids) e.append(k instanceof Node ? k : document.createTextNode(k ?? ""));
+  return e;
+}
+async function api(path, body) {
+  const r = await fetch(path, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {});
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
+  return j;
+}
+function say(text, cls) { const m = $("msg"); m.className = cls || ""; m.textContent = text; }
+
+async function init() {
+  ME = await api("/api/me");
+  $("who").textContent = ME.user + (ME.approver ? " (approver)" : " (requester only)");
+  $("mode").textContent = ME.readOnly ? "READ-ONLY MODE: changes refused" : (ME.tier2Enabled ? "Tier 2 on" : "Tier 2 off");
+  if (ME.readOnly) $("mode").className = "badge bad"; else $("mode").className = "badge";
+  const sel = $("action");
+  for (const [k, v] of Object.entries(ME.actions)) {
+    if (v.tier === 2 && !ME.tier2Enabled) continue;
+    sel.append(el("option", {value: k}, `[Tier ${v.tier}] ${v.product}: ${k}`));
+  }
+  sel.onchange = fillTargets;
+  await loadTargets();
+  refresh(); sigRefresh();
+  setInterval(refresh, 5000); setInterval(sigRefresh, 15000);
+}
+async function loadTargets() {
+  try { TG = await api("/api/targets"); } catch (e) { say("Could not load targets: " + e.message, "bad"); TG = {agents: [], packages: [], incidents: [], policies: []}; }
+  fillTargets();
+}
+function fillTargets() {
+  const a = $("action").value, kind = TARGET_KIND[a], t = $("target");
+  t.replaceChildren();
+  $("targetLabel").textContent = "Target (" + kind + ")";
+  for (const x of (TG[kind] || [])) {
+    let extra = "";
+    if (kind === "agents") extra = x.accountEnabled === false ? " [disabled]" : " [enabled]";
+    if (kind === "packages") extra = x.isBlocked ? " [blocked]" : "";
+    if (kind === "incidents") extra = ` [${x.status}]`;
+    if (kind === "policies") extra = ` [${x.state}]`;
+    t.append(el("option", {value: x.id}, x.name + extra));
+  }
+  const ex = $("extra"); ex.replaceChildren();
+  if (a === "incident.tag") { ex.append(el("label", {}, "Tag"), el("input", {type: "text", id: "tag", maxlength: "50", value: "rcp-reviewed"})); }
+  if (a === "ca.quarantine_agent") {
+    const s = el("select", {id: "mode2"}, el("option", {value: "report-only"}, "report-only (recommended)"), el("option", {value: "enforce"}, "enforce"));
+    ex.append(el("label", {}, "Mode"), s);
+  }
+}
+$("propose").onclick = async () => {
+  const a = $("action").value, kind = TARGET_KIND[a];
+  const params = {[PARAM[kind]]: $("target").value};
+  if (a === "incident.tag") params.tag = $("tag").value;
+  if (a === "ca.quarantine_agent") params.mode = $("mode2").value;
+  say("Checking the target...");
+  try {
+    const p = await api("/api/propose", {action: a, params, reason: $("reason").value});
+    say(p.status === "done" ? "Done. See the audit log." : "Proposed. Review it on the right, then approve.", "ok");
+    refresh(); if (a.startsWith("incident")) loadTargets();
+  } catch (e) { say(e.message, "bad"); }
+};
+$("reload").onclick = loadTargets;
+async function sigRefresh() {
+  try {
+    const s = await api("/api/signals"), w = s.watch;
+    $("sigStatus").textContent = w.enabled
+      ? `Watching. Last poll ${w.lastPoll ? w.lastPoll.replace("T", " ").slice(0, 19) + " UTC" : "not yet"}; alerts in window ${w.alertsSeen}; matched ${w.matched}; proposed ${w.proposed}` + (w.error ? `. Error: ${w.error}` : "")
+        + (w.gsa && w.gsa.enabled ? `. GSA: last poll ${w.gsa.lastPoll ? w.gsa.lastPoll.replace("T", " ").slice(11, 19) + " UTC" : "not yet"}; blocked MCP calls ${w.gsa.blocked}; proposed ${w.gsa.proposed}` + (w.gsa.error ? `. Error: ${w.gsa.error}` : "") : "") + (w.toolcalls && w.toolcalls.enabled ? `. Tool calls: last poll ${w.toolcalls.lastPoll ? w.toolcalls.lastPoll.replace("T", " ").slice(11, 19) + " UTC" : "not yet"}; outside the approved list ${w.toolcalls.callsOutsideList}; proposed ${w.toolcalls.proposed}` + (w.toolcalls.error ? `. Error: ${w.toolcalls.error}` : "") : "")
+      : "Signals are switched off in the config.";
+    const box = $("sigRecent"); box.replaceChildren();
+    for (const r of s.recent.slice(0, 5)) box.append(el("div", {class: "mute"}, `${(r.created || "").slice(11, 19)} ${r.title} -> ${r.result}${r.replay ? " (replay)" : ""}`));
+  } catch (e) { $("sigStatus").textContent = e.message; }
+}
+$("sigCheck").onclick = async () => { try { await api("/api/signals/check", {}); } catch (e) { say(e.message, "bad"); } sigRefresh(); refresh(); };
+$("sigReplay").onclick = async () => {
+  try { const r = await api("/api/signals/replay", {alertId: $("alertId").value.trim()}); say(r.result, "ok"); } catch (e) { say(e.message, "bad"); }
+  sigRefresh(); refresh();
+};
+
+async function act(path, id) {
+  try { await api(path, {id}); say("", ""); } catch (e) { say(e.message, "bad"); }
+  await refresh(); loadTargets();
+}
+function propCard(p) {
+  const st = {pending: "warn", done: "ok", unverified: "warn", failed: "bad", rejected: "mute", expired: "mute"}[p.status] || "mute";
+  const c = el("div", {class: "card"},
+    el("div", {}, el("span", {class: "tier tier" + p.tier}, "Tier " + p.tier), " ", el("b", {}, p.action), " ", el("span", {class: st}, p.status)),
+    el("div", {}, p.target),
+    el("div", {class: "mono mute"}, p.request),
+    el("div", {class: "mute"}, `Before: ${JSON.stringify(p.before)}` + (p.after ? `   After: ${JSON.stringify(p.after)}` : "")),
+    el("div", {class: "mute"}, `Requested by ${p.requester}: ${p.reason}` + (p.approver ? `   Approved by ${p.approver}` : "")));
+  if (p.signal) {
+    const s = p.signal;
+    c.append(el("div", {class: "warn"}, `Raised by a risk signal: ${s.alertTitle} (${s.severity})${s.replay ? " [replayed alert]" : ""}. Rule ${s.rule}. Nothing runs until a person approves it.`));
+    if (s.source === "toolcalls") c.append(el("div", {class: "mute"}, `Tool ${s.tool}, session ${s.session || "?"}, trace ${s.trace || "?"}`));
+    if (s.source === "gsa") c.append(el("div", {class: "mute"}, `Tool ${s.tool}, process ${s.process || "?"}, agent ${s.agentType || "?"}, user ${s.user || "?"}`));
+  }
+  if (p.durations && Object.keys(p.durations).length) {
+    const tool = p.signal && p.signal.source === "toolcalls";
+    const lab = {alertDelay: tool ? "tool call to telemetry available" : "activity to alert", detect: tool ? "telemetry to broker" : "alert to broker", propose: "broker to proposal", approval: "waiting for a person",
+                 activityToBroker: "activity to broker", execute: "approve to verified", toEntraAudit: "approve to Entra audit record", endToEnd: "activity to verified"};
+    c.append(el("div", {class: "mono"}, "Timing (s): " + Object.entries(p.durations).map(([k, v]) => `${lab[k] || k} ${v}`).join(" | ")));
+  }
+  if (p.entraAudit) c.append(el("div", {class: "mute"}, "Entra audit: " + p.entraAudit));
+  if (p.error) c.append(el("div", {class: "bad"}, p.error));
+  if (p.graphRequestId) c.append(el("div", {class: "mono mute"}, "Graph request-id " + p.graphRequestId));
+  if (p.status === "pending") {
+    const same = p.tier === 2 && ME.tier2Separate && ME.user.toLowerCase() === p.requester.toLowerCase();
+    const ap = el("button", {class: "go", onclick: () => act("/api/approve", p.id)}, "Approve and run");
+    if (!ME.approver || same) { ap.disabled = true; ap.title = same ? "Tier 2 needs a different approver" : "Not on the approver list"; }
+    c.append(el("div", {class: "row"}, ap, el("button", {class: "stop", onclick: () => act("/api/reject", p.id)}, "Reject")));
+  }
+  if ((p.status === "done" || p.status === "unverified") && p.undo && p.tier >= 1) {
+    c.append(el("div", {class: "mute", style: "margin-top:6px"}, "To undo: propose " + p.undo + " for the same target."));
+  }
+  return c;
+}
+async function refresh() {
+  try {
+    const ps = await api("/api/proposals"), au = await api("/api/audit");
+    const box = $("props"); box.replaceChildren();
+    if (!ps.length) box.append(el("span", {class: "mute"}, "None yet."));
+    for (const p of ps) box.append(propCard(p));
+    const tb = $("audit"); tb.replaceChildren();
+    for (const r of au.slice(0, 60)) {
+      const d = [r.action, r.target, r.result, r.error, r.reason].filter(Boolean).join(" | ");
+      tb.append(el("tr", {}, el("td", {class: "mono"}, r.ts.replace("T", " ").slice(0, 19)), el("td", {}, r.actor), el("td", {}, r.event), el("td", {}, d)));
+    }
+  } catch (e) {}
+}
+init().catch(e => say(e.message, "bad"));
+</script>
+</body>
+</html>
