@@ -2,7 +2,7 @@
 
 These prompts let an AI agent such as **Microsoft Scout** (or any agent that can run commands and drive a browser) do the work in [`README.md`](README.md) for you: upgrading the local stub model so Claude Code can call the demo MCP server, registering the server, running the script agent, and proving that Global Secure Access allows three tools and blocks the PII export. You stay in charge of the things only a human can do: **signing in, approving MFA, passkey or device-code prompts, and confirming anything that changes the VM, the tenant or GSA.**
 
-This demo builds on two others in this repo, so do those first: [`gsa-mcp-firewall-demo/`](../gsa-mcp-firewall-demo/PROMPTS.md) (the MCP server and the GSA policy) and [`claude-code-defender-demo/`](../claude-code-defender-demo/PROMPTS.md) (the VM, Claude Code and the stub).
+This demo builds on two others, so do those first: [`setup/gsa-mcp-firewall-demo/`](https://github.com/stscholz914/Agent-365-Eval/tree/main/setup/gsa-mcp-firewall-demo/PROMPTS.md) in the Agent 365 Eval repository (the MCP server and the GSA policy) and [`claude-code-defender-demo/`](../claude-code-defender-demo/PROMPTS.md) in this repo (the VM, Claude Code and the stub).
 
 > **Safety rules that apply to every prompt below**
 > - Use a **lab tenant and a lab VM**, not production. The PII tool returns synthetic data and is blocked, but the traffic looks like data exfiltration on purpose, so only run this where you are authorised to test.
