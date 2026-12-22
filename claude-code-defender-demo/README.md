@@ -393,7 +393,7 @@ Discovery runs on its own schedule, so allow time after the first launch.
 | `claude` not recognised | npm prefix not on machine PATH | Add the npm global folder to the machine PATH, open a new terminal |
 | Block works but no alert in the portal | Cloud reporting delay, or not onboarded | Wait a few minutes. Check `OnboardingState` = `1` and the device in the portal |
 | Alert has no prompt text | Older alert version | Open the newest alert. Use the Part 8 query |
-| Prompt is not blocked when run through Azure VM Run Command or another non-interactive/SYSTEM channel | Runtime protection needs a real interactive terminal session; Run Command always executes as SYSTEM with no console | Test only from an interactive session (RDP or console). Confirmed again in December 2026: a benign prompt through the stub-model path worked fine non-interactively, but the test injection prompt produced no Defender evidence when sent the same way. Re-run interactively before concluding the feature is not working |
+| Prompt doesn't show a block message in Audit mode, or no Defender evidence appears right away | Expected — Audit mode never shows anything on screen (the prompt completes normally); alert reporting can take several minutes | Wait at least 10 minutes and refresh the Defender portal before concluding nothing happened. Confirmed in December 2026: alerts took 3 to 6 minutes via Azure VM Run Command (SYSTEM) and 7 to 8 minutes from a real interactive session. For an immediate, visible result, switch to Block mode (`Set-MpPreference -AiAgentProtection Block`) and use a fresh terminal |
 | Live alert merged into an old incident | Open incident from earlier tests | Resolve the old incident first |
 
 ---
