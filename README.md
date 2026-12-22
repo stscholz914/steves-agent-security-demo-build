@@ -4,6 +4,8 @@ This is my repo of **hands-on demo builds for securing AI agents** on the Micros
 
 **It will keep growing.** I add a new folder each time I build a demo I think is worth sharing, so expect more over time.
 
+> **New:** see [What's new since Ignite 2026](WHATS-NEW-IGNITE-2026.md) for what changed in Agent 365, Entra, Defender and Purview since these demos were built, and what was re-verified against a real tenant in December 2026.
+
 ---
 
 ## What's in here
@@ -96,4 +98,4 @@ Each demo gets its own folder named `<topic>-demo/` containing a `README.md` as 
 
 MIT. See [`LICENSE`](LICENSE). Use, copy and adapt freely. There is no warranty and no official support.
 
-*Last updated 14 December 2026.*
+*Last updated 22 December 2026.* See [What's new since Ignite 2026](WHATS-NEW-IGNITE-2026.md) for recent changes.
