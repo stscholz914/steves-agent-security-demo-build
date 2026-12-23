@@ -96,6 +96,10 @@ Each demo gets its own folder named `<topic>-demo/` containing a `README.md` as 
 
 ## Licence
 
-MIT. See [`LICENSE`](LICENSE). Use, copy and adapt freely. There is no warranty and no official support.
+MIT. See [`LICENSE`](LICENSE). Use, copy and adapt freely.
+
+## No warranty
+
+This repository is provided "as is", without warranty of any kind, express or implied, including but not limited to warranties of merchantability, fitness for a particular purpose, accuracy, or non-infringement. It is not official Microsoft documentation or guidance, and it is not a substitute for a security, risk, or compliance assessment. Several features it covers are in Preview and may change or be withdrawn. Use at your own risk, only in a lab tenant you are authorised to test in, and verify every finding against current Microsoft documentation before relying on it.
 
 *Last updated 22 December 2026.* See [What's new since Ignite 2026](WHATS-NEW-IGNITE-2026.md) for recent changes.
